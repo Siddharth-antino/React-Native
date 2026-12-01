@@ -2,11 +2,12 @@ import { StyleSheet } from 'react-native';
 
 import { colors, spacing } from '@/theme';
 
-export const homeStyles = StyleSheet.create({
+export const pantryStyles = StyleSheet.create({
   centered: {
+    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
+    gap: spacing.sm,
   },
   title: {
     fontSize: 22,
