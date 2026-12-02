@@ -1,8 +1,10 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { SortOption } from '@/api/products';
+import type { ThemeMode } from '@/theme';
 
 const SORT_PREFERENCE_KEY = 'pantry_tracker_catalogue_sort';
+const THEME_PREFERENCE_KEY = 'pantry_tracker_theme_mode';
 
 export const DEFAULT_SORT_OPTION: SortOption = {
   sortBy: 'title',
@@ -48,5 +50,29 @@ export async function saveSortOption(option: SortOption): Promise<void> {
     await AsyncStorage.setItem(SORT_PREFERENCE_KEY, JSON.stringify(option));
   } catch (error) {
     console.warn('Failed to save sort preference:', error);
+  }
+}
+
+export function parseThemeMode(raw: string | null): ThemeMode | null {
+  if (raw === 'light' || raw === 'dark') {
+    return raw;
+  }
+  return null;
+}
+
+export async function getSavedThemeMode(): Promise<ThemeMode | null> {
+  try {
+    const raw = await AsyncStorage.getItem(THEME_PREFERENCE_KEY);
+    return parseThemeMode(raw);
+  } catch {
+    return null;
+  }
+}
+
+export async function saveThemeMode(mode: ThemeMode): Promise<void> {
+  try {
+    await AsyncStorage.setItem(THEME_PREFERENCE_KEY, mode);
+  } catch (error) {
+    console.warn('Failed to save theme preference:', error);
   }
 }

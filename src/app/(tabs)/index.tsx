@@ -13,6 +13,7 @@ import {
   type SortOption,
 } from '@/api/products';
 import { ScreenState } from '@/components/ScreenState';
+import { CatalogueSkeleton } from '@/components/SkeletonLoaders';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import {
@@ -20,8 +21,8 @@ import {
   getSavedSortOption,
   saveSortOption,
 } from '@/services/preferencesStorage';
-import { catalogueStyles } from '@/styles/catalogue.styles';
-import { colors } from '@/theme';
+import { createCatalogueStyles } from '@/styles/catalogue.styles';
+import { useAppTheme, useThemedStyles } from '@/theme/ThemeProvider';
 
 const SORT_PRESETS: { label: string; option: SortOption }[] = [
   { label: 'Name A-Z', option: { sortBy: 'title', order: 'asc' } },
@@ -33,6 +34,8 @@ const SORT_PRESETS: { label: string; option: SortOption }[] = [
 export default function CatalogueScreen() {
   const router = useRouter();
   const { isOffline } = useNetworkStatus();
+  const { colors } = useAppTheme();
+  const catalogueStyles = useThemedStyles(createCatalogueStyles);
 
   const [searchText, setSearchText] = useState('');
   const debouncedSearch = useDebounce(searchText, 400);
@@ -113,7 +116,12 @@ export default function CatalogueScreen() {
             {item.title}
           </Text>
           <Text style={catalogueStyles.cardCategory}>{item.category}</Text>
-          <Text style={catalogueStyles.cardPrice}>${item.price.toFixed(2)}</Text>
+          <View style={catalogueStyles.cardFooter}>
+            <Text style={catalogueStyles.cardPrice}>${item.price.toFixed(2)}</Text>
+            <Text style={item.stock > 0 ? catalogueStyles.cardStock : catalogueStyles.cardOutOfStock}>
+              {item.stock > 0 ? `Stock: ${item.stock}` : 'Out of stock'}
+            </Text>
+          </View>
         </View>
       </Pressable>
     );
@@ -121,7 +129,7 @@ export default function CatalogueScreen() {
 
   function renderBody() {
     if (!isSortLoaded || isLoading) {
-      return <ScreenState variant="loading" title="Loading products..." />;
+      return <CatalogueSkeleton />;
     }
 
     if (isError && products.length === 0) {

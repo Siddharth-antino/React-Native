@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { SymbolView } from 'expo-symbols';
 import { Controller, useForm } from 'react-hook-form';
 import {
   ActivityIndicator,
@@ -14,8 +15,8 @@ import { z } from 'zod';
 
 import { clearAuthError, signInUser, TEST_USER } from '@/store/authSlice';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { loginStyles } from '@/styles/login.styles';
-import { colors, commonStyles } from '@/theme';
+import { createLoginStyles } from '@/styles/login.styles';
+import { useAppTheme, useThemedStyles } from '@/theme/ThemeProvider';
 
 const loginSchema = z.object({
   email: z.email('Please enter a valid email'),
@@ -27,6 +28,8 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginScreen() {
   const dispatch = useAppDispatch();
   const { isSubmitting, error: authError } = useAppSelector((state) => state.auth);
+  const { isDark, colors, commonStyles, toggleTheme } = useAppTheme();
+  const loginStyles = useThemedStyles(createLoginStyles);
 
   const {
     control,
@@ -53,6 +56,21 @@ export default function LoginScreen() {
 
   return (
     <SafeAreaView style={commonStyles.screen}>
+      <View style={loginStyles.topBar}>
+        <Pressable style={loginStyles.themeButton} onPress={toggleTheme}>
+          <SymbolView
+            name={{
+              ios: isDark ? 'sun.max.fill' : 'moon.fill',
+              android: isDark ? 'light_mode' : 'dark_mode',
+              web: isDark ? 'light_mode' : 'dark_mode',
+            }}
+            tintColor={colors.primary}
+            size={16}
+          />
+          <Text style={loginStyles.themeButtonText}>{isDark ? 'Light' : 'Dark'}</Text>
+        </Pressable>
+      </View>
+
       <KeyboardAvoidingView
         style={loginStyles.container}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

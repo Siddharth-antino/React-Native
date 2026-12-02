@@ -1,18 +1,21 @@
 import { FlashList } from '@shopify/flash-list';
-import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, Text, View } from 'react-native';
 
 import { ScreenState } from '@/components/ScreenState';
+import { SwipeablePantryCard } from '@/components/SwipeablePantryCard';
 import { deletePantryItem, getAllPantryItems } from '@/db/pantryRepository';
 import type { PantryItem } from '@/db/schema';
-import { pantryStyles } from '@/styles/pantry.styles';
-import { colors } from '@/theme';
+import { cancelScheduledNotification } from '@/services/notifications';
+import { createPantryStyles } from '@/styles/pantry.styles';
+import { useAppTheme, useThemedStyles } from '@/theme/ThemeProvider';
 
 export default function MyPantryScreen() {
   const router = useRouter();
+  const { colors } = useAppTheme();
+  const pantryStyles = useThemedStyles(createPantryStyles);
   const [items, setItems] = useState<PantryItem[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -33,84 +36,48 @@ export default function MyPantryScreen() {
     }, [loadItems]),
   );
 
+  const performDelete = useCallback(
+    (item: PantryItem) => {
+      try {
+        deletePantryItem(item.id);
+        void cancelScheduledNotification(item.notificationId);
+        loadItems();
+      } catch (error: unknown) {
+        const message =
+          error instanceof Error ? error.message : 'Could not delete pantry item.';
+        Alert.alert('Delete Failed', message);
+        loadItems();
+      }
+    },
+    [loadItems],
+  );
+
   function handleDelete(item: PantryItem) {
     Alert.alert('Delete Item', `Remove "${item.name}" from your pantry?`, [
       { text: 'Cancel', style: 'cancel' },
       {
         text: 'Delete',
         style: 'destructive',
-        onPress: () => {
-          try {
-            deletePantryItem(item.id);
-            loadItems();
-          } catch (error: unknown) {
-            const message =
-              error instanceof Error ? error.message : 'Could not delete pantry item.';
-            Alert.alert('Delete Failed', message);
-          }
-        },
+        onPress: () => performDelete(item),
       },
     ]);
   }
 
+  function handleEdit(item: PantryItem) {
+    router.push({
+      pathname: '/pantry-form',
+      params: { itemId: String(item.id) },
+    });
+  }
+
   function renderPantryCard({ item }: { item: PantryItem }) {
     return (
-      <View style={pantryStyles.card}>
-        {item.imageUri ? (
-          <Image
-            source={{ uri: item.imageUri }}
-            style={pantryStyles.thumbnail}
-            contentFit="cover"
-          />
-        ) : (
-          <View style={pantryStyles.placeholderIcon}>
-            <SymbolView
-              name={{ ios: 'refrigerator', android: 'kitchen', web: 'kitchen' }}
-              tintColor={colors.mutedText}
-              size={24}
-            />
-          </View>
-        )}
-
-        <View style={pantryStyles.cardBody}>
-          <Text style={pantryStyles.itemName} numberOfLines={1}>
-            {item.name}
-          </Text>
-          <Text style={pantryStyles.metaText}>Qty: {item.quantity}</Text>
-          <Text style={pantryStyles.metaText}>Expires: {item.expiryDate}</Text>
-        </View>
-
-        <View style={pantryStyles.actions}>
-          <Pressable
-            style={pantryStyles.iconButton}
-            accessibilityLabel={`Edit ${item.name}`}
-            onPress={() =>
-              router.push({
-                pathname: '/pantry-form',
-                params: { itemId: String(item.id) },
-              })
-            }
-          >
-            <SymbolView
-              name={{ ios: 'pencil', android: 'edit', web: 'edit' }}
-              tintColor={colors.primary}
-              size={18}
-            />
-          </Pressable>
-
-          <Pressable
-            style={pantryStyles.iconButton}
-            accessibilityLabel={`Delete ${item.name}`}
-            onPress={() => handleDelete(item)}
-          >
-            <SymbolView
-              name={{ ios: 'trash', android: 'delete', web: 'delete' }}
-              tintColor={colors.danger}
-              size={18}
-            />
-          </Pressable>
-        </View>
-      </View>
+      <SwipeablePantryCard
+        item={item}
+        onEdit={handleEdit}
+        onPressDeleteButton={handleDelete}
+        onSwipeDelete={performDelete}
+      />
     );
   }
 
@@ -133,17 +100,31 @@ export default function MyPantryScreen() {
           {items.length} {items.length === 1 ? 'item' : 'items'}
         </Text>
 
-        <Pressable
-          style={pantryStyles.addButton}
-          onPress={() => router.push('/pantry-form')}
-        >
-          <SymbolView
-            name={{ ios: 'plus', android: 'add', web: 'add' }}
-            tintColor="#ffffff"
-            size={16}
-          />
-          <Text style={pantryStyles.addButtonText}>Add Item</Text>
-        </Pressable>
+        <View style={pantryStyles.headerActions}>
+          <Pressable
+            style={pantryStyles.scanButton}
+            onPress={() => router.push('/scanner')}
+          >
+            <SymbolView
+              name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }}
+              tintColor={colors.primary}
+              size={16}
+            />
+            <Text style={pantryStyles.scanButtonText}>Scan</Text>
+          </Pressable>
+
+          <Pressable
+            style={pantryStyles.addButton}
+            onPress={() => router.push('/pantry-form')}
+          >
+            <SymbolView
+              name={{ ios: 'plus', android: 'add', web: 'add' }}
+              tintColor="#ffffff"
+              size={16}
+            />
+            <Text style={pantryStyles.addButtonText}>Add Item</Text>
+          </Pressable>
+        </View>
       </View>
 
       {items.length === 0 ? (

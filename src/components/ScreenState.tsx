@@ -1,8 +1,8 @@
 import { SymbolView } from 'expo-symbols';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 
-import { componentStyles } from '@/styles/components.styles';
-import { colors, commonStyles } from '@/theme';
+import { createComponentStyles } from '@/styles/components.styles';
+import { useAppTheme, useThemedStyles } from '@/theme/ThemeProvider';
 
 type ScreenStateProps = {
   variant: 'loading' | 'empty' | 'error';
@@ -21,6 +21,9 @@ export function ScreenState({
   onAction,
   actionDisabled = false,
 }: ScreenStateProps) {
+  const { colors, commonStyles } = useAppTheme();
+  const componentStyles = useThemedStyles(createComponentStyles);
+
   return (
     <View style={componentStyles.stateContainer}>
       {variant === 'loading' ? (

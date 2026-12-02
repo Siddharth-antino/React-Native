@@ -3,10 +3,12 @@ import { Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
-import { componentStyles } from '@/styles/components.styles';
+import { createComponentStyles } from '@/styles/components.styles';
+import { useThemedStyles } from '@/theme/ThemeProvider';
 
 export function OfflineBanner() {
   const { isOffline } = useNetworkStatus();
+  const componentStyles = useThemedStyles(createComponentStyles);
 
   if (!isOffline) {
     return null;

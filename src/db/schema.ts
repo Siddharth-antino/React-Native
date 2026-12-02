@@ -7,6 +7,8 @@ export const pantryItems = sqliteTable('pantry_items', {
   expiryDate: text('expiry_date').notNull(),
   imageUri: text('image_uri'),
   notificationId: text('notification_id'),
+  productId: integer('product_id'),
+  maxStock: integer('max_stock'),
   createdAt: text('created_at').notNull(),
 });
 
