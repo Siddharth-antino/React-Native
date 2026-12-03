@@ -4,6 +4,18 @@ A mobile-first **Pantry & Grocery Tracker** built with **Expo SDK 57**, **React 
 
 ---
 
+## Screenshots
+
+| Login | Catalogue | My Pantry |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/login.jpg" width="220" alt="Login screen" /> | <img src="docs/screenshots/catalogue.jpg" width="220" alt="Catalogue screen" /> | <img src="docs/screenshots/pantry.jpg" width="220" alt="My Pantry screen" /> |
+
+| Add Pantry Item | Barcode Scanner |
+| :---: | :---: |
+| <img src="docs/screenshots/pantry-form.jpg" width="220" alt="Add Pantry Item screen" /> | <img src="docs/screenshots/scanner.jpg" width="220" alt="Barcode Scanner screen" /> |
+
+---
+
 ## Tech Stack
 
 - **Framework & Navigation:** Expo SDK 57, Expo Router (Stack + Bottom Tabs)
