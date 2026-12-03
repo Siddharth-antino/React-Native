@@ -28,33 +28,55 @@ configureNotificationHandler();
 function RootNavigator() {
   const dispatch = useAppDispatch();
   const { token, isRestoring } = useAppSelector((state) => state.auth);
-  const { isDark, colors, commonStyles } = useAppTheme();
+  const { isDark, isThemeReady, colors, commonStyles } = useAppTheme();
   const [isDbReady, setIsDbReady] = useState(false);
 
   useEffect(() => {
     async function bootstrap() {
       setupQueryOnlineManager();
-      try {
-        await initializeDatabase();
-      } catch (error) {
-        console.warn('Database initialization failed:', error);
-      } finally {
-        setIsDbReady(true);
-      }
-      void dispatch(restoreSession());
+      await Promise.all([
+        initializeDatabase()
+          .catch((error: unknown) => {
+            console.warn('Database initialization failed:', error);
+          })
+          .finally(() => {
+            setIsDbReady(true);
+          }),
+        dispatch(restoreSession()),
+      ]);
     }
 
     void bootstrap();
   }, [dispatch]);
 
+  const isReady = !isRestoring && isDbReady && isThemeReady;
+
   useEffect(() => {
-    if (!isRestoring && isDbReady) {
-      void SplashScreen.hideAsync();
+    if (!isReady) {
+      return;
     }
-  }, [isDbReady, isRestoring]);
+
+    const frameId = requestAnimationFrame(() => {
+      SplashScreen.hide();
+    });
+
+    return () => cancelAnimationFrame(frameId);
+  }, [isReady]);
+
+  if (!isReady) {
+    return (
+      <View
+        key="boot"
+        style={[commonStyles.flex1, { backgroundColor: colors.background }]}
+      />
+    );
+  }
 
   return (
-    <View style={[commonStyles.flex1, { backgroundColor: colors.background }]}>
+    <View
+      key="app"
+      style={[commonStyles.flex1, { backgroundColor: colors.background }]}
+    >
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <OfflineBanner />
 
@@ -70,7 +92,7 @@ function RootNavigator() {
           <Stack.Screen name="login" options={{ headerShown: false }} />
         </Stack.Protected>
 
-        <Stack.Protected guard={Boolean(token) && isDbReady}>
+        <Stack.Protected guard={Boolean(token)}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="product/[id]" options={{ title: 'Product Detail' }} />
           <Stack.Screen name="pantry-form" options={{ title: 'Add Pantry Item' }} />

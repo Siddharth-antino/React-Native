@@ -18,6 +18,7 @@ export default function MyPantryScreen() {
   const pantryStyles = useThemedStyles(createPantryStyles);
   const [items, setItems] = useState<PantryItem[]>([]);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [openSwipeItemId, setOpenSwipeItemId] = useState<number | null>(null);
 
   const loadItems = useCallback(() => {
     try {
@@ -32,6 +33,7 @@ export default function MyPantryScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      setOpenSwipeItemId(null);
       loadItems();
     }, [loadItems]),
   );
@@ -41,6 +43,7 @@ export default function MyPantryScreen() {
       try {
         deletePantryItem(item.id);
         void cancelScheduledNotification(item.notificationId);
+        setOpenSwipeItemId((current) => (current === item.id ? null : current));
         loadItems();
       } catch (error: unknown) {
         const message =
@@ -52,18 +55,8 @@ export default function MyPantryScreen() {
     [loadItems],
   );
 
-  function handleDelete(item: PantryItem) {
-    Alert.alert('Delete Item', `Remove "${item.name}" from your pantry?`, [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: () => performDelete(item),
-      },
-    ]);
-  }
-
   function handleEdit(item: PantryItem) {
+    setOpenSwipeItemId(null);
     router.push({
       pathname: '/pantry-form',
       params: { itemId: String(item.id) },
@@ -74,9 +67,14 @@ export default function MyPantryScreen() {
     return (
       <SwipeablePantryCard
         item={item}
+        isSwipeOpen={openSwipeItemId === item.id}
+        onSwipeOpenChange={(open) =>
+          setOpenSwipeItemId((current) =>
+            open ? item.id : current === item.id ? null : current,
+          )
+        }
         onEdit={handleEdit}
-        onPressDeleteButton={handleDelete}
-        onSwipeDelete={performDelete}
+        onDeleteConfirmed={performDelete}
       />
     );
   }
@@ -138,6 +136,7 @@ export default function MyPantryScreen() {
       ) : (
         <FlashList
           data={items}
+          extraData={openSwipeItemId}
           keyExtractor={(item) => String(item.id)}
           renderItem={renderPantryCard}
           contentContainerStyle={pantryStyles.listContent}

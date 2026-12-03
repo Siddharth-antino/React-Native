@@ -71,10 +71,14 @@ export function createPantryStyles(themeColors: ThemeColors) {
       ...StyleSheet.absoluteFill,
       backgroundColor: themeColors.danger,
       flexDirection: 'row',
-      alignItems: 'center',
+      alignItems: 'stretch',
       justifyContent: 'flex-end',
-      paddingHorizontal: spacing.md,
-      gap: spacing.xs,
+    },
+    deleteActionButton: {
+      width: 96,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: 4,
     },
     deleteBackdropText: {
       color: '#ffffff',

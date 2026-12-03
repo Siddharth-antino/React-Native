@@ -21,6 +21,7 @@ import {
 type ThemeContextValue = {
   mode: ThemeMode;
   isDark: boolean;
+  isThemeReady: boolean;
   colors: ThemeColors;
   commonStyles: ReturnType<typeof createCommonStyles>;
   toggleTheme: () => void;
@@ -31,12 +32,17 @@ const ThemeContext = createContext<ThemeContextValue | null>(null);
 export function ThemeProvider({ children }: PropsWithChildren) {
   const systemScheme = useColorScheme();
   const [savedMode, setSavedMode] = useState<ThemeMode | null>(null);
+  const [isThemeReady, setIsThemeReady] = useState(false);
 
   useEffect(() => {
     async function loadTheme() {
-      const stored = await getSavedThemeMode();
-      if (stored) {
-        setSavedMode(stored);
+      try {
+        const stored = await getSavedThemeMode();
+        if (stored) {
+          setSavedMode(stored);
+        }
+      } finally {
+        setIsThemeReady(true);
       }
     }
 
@@ -63,11 +69,12 @@ export function ThemeProvider({ children }: PropsWithChildren) {
     return {
       mode,
       isDark,
+      isThemeReady,
       colors: activeColors,
       commonStyles: createCommonStyles(activeColors),
       toggleTheme,
     };
-  }, [isDark, mode, toggleTheme]);
+  }, [isDark, isThemeReady, mode, toggleTheme]);
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
