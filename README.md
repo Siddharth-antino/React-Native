@@ -79,20 +79,6 @@ npx expo lint         # Run ESLint
 
 ---
 
-## Screenshots
-
-Capture screenshots from a real Android device or emulator and save them under `docs/screenshots/` to display them here:
-
-| Login | Catalogue & Stock | Product Detail |
-| :---: | :---: | :---: |
-| _Add `docs/screenshots/login.png`_ | _Add `docs/screenshots/catalogue.png`_ | _Add `docs/screenshots/product-detail.png`_ |
-
-| My Pantry (Swipe Delete) | Add / Edit Form & Calendar | Barcode Scanner |
-| :---: | :---: | :---: |
-| _Add `docs/screenshots/pantry.png`_ | _Add `docs/screenshots/pantry-form.png`_ | _Add `docs/screenshots/scanner.png`_ |
-
----
-
 ## Project Structure
 
 ```text
@@ -110,28 +96,3 @@ src/
 └── utils/        # Zod schemas, date/quantity/stock validation helpers
 __tests__/        # Jest unit test suites
 ```
-
----
-
-## Feature Checklist
-
-### Done (Core Requirements)
-
-- [x] **Navigation:** Expo Router Stack + Bottom Tabs (`Catalogue`, `My Pantry`) + protected auth routes
-- [x] **Authentication & Secure Storage:** Login form validated with `react-hook-form` + `zod`, session token persisted in `react-native-keychain`
-- [x] **Catalogue Tab:** DummyJSON Products API via React Query with persisted offline cache, `FlashList` infinite scroll (`limit` & `skip`), debounced search, sort by name/price saved in `AsyncStorage`, and live stock display
-- [x] **Product Detail Screen:** Product image, price, description, remaining available stock calculation, and prefilled **Add to pantry** flow
-- [x] **Add / Edit Pantry Form:** `react-hook-form` + `zod` validation (`name`, `quantity >= 1`, catalogue stock limit enforcement, future `expiryDate`), Material 3 calendar DatePicker + quick day chips
-- [x] **My Pantry Tab (Encrypted SQLite):** Local CRUD with `expo-sqlite` + `drizzle-orm` encrypted via **SQLCipher** (`useSQLCipher: true`, Keychain-managed passphrase)
-- [x] **Gestures & Animations:** Swipe-left card deletion using `react-native-gesture-handler` with Reanimated fade-out animation
-- [x] **Barcode Scanner:** `expo-camera` scanner + Open Food Facts API lookup (`ean13`, `ean8`, `upc_a`, `upc_e`, `code128`, `code39`, `qr`), improved permission prompt, offline guard, and manual barcode/entry fallback
-- [x] **Local Expiry Notifications:** `expo-notifications` reminder scheduled 1 day before expiry, rescheduled on edit, and cancelled on delete
-- [x] **Offline Support & Screen States:** NetInfo offline banner, cached data availability offline, disabled network-only actions with clear messaging, and clean loading/empty/error states on every screen
-- [x] **Unit Tests:** 7 Jest test suites (37 unit tests) covering validation, repository stock logic, API request builders, preferences storage, Redux auth slice, notifications, and Open Food Facts parsing
-- [x] **Bonus — Dark Mode:** Runtime light/dark theme toggle persisted in `AsyncStorage` across all screens, tabs, and headers
-- [x] **Bonus — Pantry Item Photo:** Attach, capture, or remove item photos via `expo-image-picker`
-- [x] **Bonus — Skeleton Loaders:** Animated Reanimated loading skeletons for Catalogue and Product Detail
-
-### Not Done Yet
-
-- [ ] **Real Device Screenshots:** Capture and link real Android device screenshots in `docs/screenshots/`
