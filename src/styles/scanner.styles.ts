@@ -14,6 +14,7 @@ export function createScannerStyles(themeColors: ThemeColors) {
       position: 'relative',
       justifyContent: 'center',
       alignItems: 'center',
+      overflow: 'hidden',
     },
     camera: {
       ...StyleSheet.absoluteFill,

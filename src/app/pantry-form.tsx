@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -10,7 +11,6 @@ import {
   ActivityIndicator,
   Alert,
   KeyboardAvoidingView,
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -75,6 +75,7 @@ function loadEditableItem(rawItemId?: string): {
 
 export default function PantryFormScreen() {
   const router = useRouter();
+  const headerHeight = useHeaderHeight();
   const { isDark, colors, commonStyles } = useAppTheme();
   const pantryFormStyles = useThemedStyles(createPantryFormStyles);
   const { itemId, prefillName, prefillImageUri, prefillProductId, prefillMaxStock } =
@@ -292,7 +293,8 @@ export default function PantryFormScreen() {
   return (
     <KeyboardAvoidingView
       style={commonStyles.flex1}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <Stack.Screen
         options={{

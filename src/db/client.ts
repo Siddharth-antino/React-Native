@@ -1,5 +1,5 @@
 import { drizzle, type ExpoSQLiteDatabase } from 'drizzle-orm/expo-sqlite';
-import { openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
+import { deleteDatabaseSync, openDatabaseSync, type SQLiteDatabase } from 'expo-sqlite';
 
 import { getOrCreateDatabaseKey } from '@/services/tokenStorage';
 
@@ -22,22 +22,9 @@ function ensurePantryColumns(sqliteDb: SQLiteDatabase): void {
   }
 }
 
-export async function initializeDatabase(): Promise<void> {
-  if (!activeDbKey) {
-    activeDbKey = await getOrCreateDatabaseKey();
-  }
-  getDb();
-}
-
-export function getDb(): ExpoSQLiteDatabase<typeof schema> {
-  if (cachedDb) {
-    return cachedDb;
-  }
-
-  const sqliteDb = openDatabaseSync(DB_NAME);
-
-  if (activeDbKey) {
-    const escapedKey = activeDbKey.replace(/'/g, "''");
+function setupDatabaseSchema(sqliteDb: SQLiteDatabase, dbKey: string | null): void {
+  if (dbKey) {
+    const escapedKey = dbKey.replace(/'/g, "''");
     sqliteDb.execSync(`PRAGMA key = '${escapedKey}';`);
   }
 
@@ -57,6 +44,38 @@ export function getDb(): ExpoSQLiteDatabase<typeof schema> {
   `);
 
   ensurePantryColumns(sqliteDb);
+}
+
+export async function initializeDatabase(): Promise<void> {
+  if (!activeDbKey) {
+    activeDbKey = await getOrCreateDatabaseKey();
+  }
+  getDb();
+}
+
+export function getDb(): ExpoSQLiteDatabase<typeof schema> {
+  if (cachedDb) {
+    return cachedDb;
+  }
+
+  let sqliteDb = openDatabaseSync(DB_NAME, { useNewConnection: true });
+
+  try {
+    setupDatabaseSchema(sqliteDb, activeDbKey);
+  } catch (error) {
+    try {
+      sqliteDb.closeSync();
+    } catch {}
+
+    const message = error instanceof Error ? error.message : String(error);
+    if (!message.includes('file is not a database')) {
+      throw error;
+    }
+
+    deleteDatabaseSync(DB_NAME);
+    sqliteDb = openDatabaseSync(DB_NAME, { useNewConnection: true });
+    setupDatabaseSchema(sqliteDb, activeDbKey);
+  }
 
   cachedDb = drizzle(sqliteDb, { schema });
   return cachedDb;

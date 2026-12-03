@@ -5,23 +5,25 @@ import {
   useCameraPermissions,
 } from 'expo-camera';
 import { useIsFocused, useRouter } from 'expo-router';
+import { useHeaderHeight } from 'expo-router/react-navigation';
 import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
   Linking,
-  Platform,
   Pressable,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { fetchProductByBarcode } from '@/api/openFoodFacts';
 import { ScreenState } from '@/components/ScreenState';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 import { createScannerStyles } from '@/styles/scanner.styles';
+import { spacing } from '@/theme';
 import { useAppTheme, useThemedStyles } from '@/theme/ThemeProvider';
 
 const GROCERY_BARCODE_TYPES: BarcodeType[] = [
@@ -37,6 +39,8 @@ const GROCERY_BARCODE_TYPES: BarcodeType[] = [
 export default function ScannerScreen() {
   const router = useRouter();
   const isFocused = useIsFocused();
+  const headerHeight = useHeaderHeight();
+  const insets = useSafeAreaInsets();
   const { isOffline } = useNetworkStatus();
   const { colors, commonStyles } = useAppTheme();
   const scannerStyles = useThemedStyles(createScannerStyles);
@@ -114,7 +118,8 @@ export default function ScannerScreen() {
   return (
     <KeyboardAvoidingView
       style={scannerStyles.container}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
+      keyboardVerticalOffset={headerHeight}
     >
       <View style={scannerStyles.cameraSection}>
         {permission.granted && !cameraError ? (
@@ -236,7 +241,12 @@ export default function ScannerScreen() {
         ) : null}
       </View>
 
-      <View style={scannerStyles.bottomPanel}>
+      <View
+        style={[
+          scannerStyles.bottomPanel,
+          { paddingBottom: Math.max(spacing.md, insets.bottom) },
+        ]}
+      >
         {scanStatus ? (
           <View style={scannerStyles.statusBanner}>
             <Text style={scannerStyles.statusText}>{scanStatus.message}</Text>
